@@ -184,7 +184,9 @@ jobs:
           QOSHUL_STORE_PASS: ${{ secrets.QOSHUL_STORE_PASS }}
           QOSHUL_KEY_PASS: ${{ secrets.QOSHUL_KEY_PASS }}
           QOSHUL_KEY_ALIAS: qoshul-release
-          QOSHUL_EXPECTED_SHA1: "24:6B:E9:42:BE:EB:C6:F4:B4:7D:D2:76:59:4D:54:97:3B:42:68:D0"
+          # D-293: yeni daimi sertifikat (kohnes repo kochurulmesinde itib;
+          # aciqqa cixmis butun APK-lar debug imzali oldugundan update axini pozulmur).
+          QOSHUL_EXPECTED_SHA1: "4C:23:40:5E:17:B1:9F:53:4A:B1:33:BF:FE:E0:09:3A:55:7D:65:92"
         run: |
           if [ -z "$QOSHUL_KEYSTORE_B64" ]; then
             echo "WARN: QOSHUL_KEYSTORE_B64 secret yoxdur — debug imzası ilə davam (PR/fork)."
@@ -228,7 +230,7 @@ jobs:
           APK="app/build/outputs/apk/release/app-release.apk"
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           ACTUAL_SHA1=$("$APKSIGNER" verify --print-certs "$APK" | grep -oP 'SHA-1 digest: \K[0-9a-f:]+' | head -1 | tr -d ':' )
-          EXPECTED_SHA1="246be942beebc6f4b47dd276594d54973b4268d0"
+          EXPECTED_SHA1="4c23405e17b19f534ab133bffee0093a557d6592"
           echo "APK SHA-1: $ACTUAL_SHA1"
           [ -n "$ACTUAL_SHA1" ] || { echo "XƏTA: APK imzası oxuna bilmədi!"; exit 1; }
           [ "$ACTUAL_SHA1" = "$EXPECTED_SHA1" ] || {
@@ -404,14 +406,15 @@ jobs:
           cat > notes.md <<'EOF'
           ⚠️ **BETA — yalnız dizayn/UI önizləməsi. İstehsalat release-i DEYİL.**
 
-          1. **İmza:** D-148 daimi sertifikatı repo secret-ində yoxdur → APK debug açarı ilə imzalanıb. Mövcud Qoshul quraşdırmasının üzərinə QURAŞDIRILMIR (əvvəlcə köhnə tətbiq silinməlidir).
-          2. **Server:** `SUPABASE_URL` / `SUPABASE_ANON_KEY` secret-ləri yoxdur → konfiqurasiya PLACEHOLDER-dir. Giriş, mesajlaşma və „insanları tap“ İŞLƏMİR; yalnız ekranlar/dizayn görünür.
+          1. **İmza:** daimi D-293 sertifikatı secret-də YOXDURSA APK debug açarı ilə imzalanır → mövcud quraşdırmanın ÜZƏRİNƏ quraşdırılmır (əvvəlcə köhnə tətbiq silinməlidir).
+          2. **Server:** `SUPABASE_URL` / `SUPABASE_ANON_KEY` secret-ləri yoxdursa konfiqurasiya PLACEHOLDER-dür — giriş/mesajlaşma işləmir; secret varsa APK canlı serverə qoşulur.
           3. **Yeniləmə axını:** bu, pre-release-dir — tətbiqdəki yeniləmə yoxlaması (`releases/latest`) onu görmür, istifadəçilərə təklif olunmur.
 
           Bu buraxılışdakı dəyişikliklər:
-          - **D-284** canlı şüşə dizayn qatı: brend tint qradiyenti, iki tonlu spekulyar kənar, dərinlik kölgəsi.
-          - **D-285** font audit düzəlişi: loq çərçivəsi ASCII, NetLogger `OK`/`ERR`/`←` — CI blokeri aradan qalxdı (684 test yaşıl).
-          - Repo istinadları `Amin099015/Qoshul-app`-a keçirildi (UpdateChecker, skriptlər, CI).
+          - **D-290** çat siyahısı xəta vəziyyəti: server xətası boş ekran YOX — aydın mesaj + təkrar cəhd; „İnsanları tap“ keçidi.
+          - **D-291** „insanları tap“ fallback-u: people_for_you yoxdansa people_search_v3 ilə dəst doldurulur.
+          - **D-292** canlı glassmorphism qatı: zümrüd+kəhrəba brend işığı, daxili işıq ləkəsi, canlı alt-nav.
+          - **D-293** CI təmiri: main trigger düzəlişi + yeni daimi imza sertifikatı.
           EOF
           printf '\n---\n\n📦 `%s` · %s MB · SHA-256 `%s`\n' "${APK}" "${APK_MB}" "${APK_SHA}" >> notes.md
           if gh release view "${TAG}" >/dev/null 2>&1; then

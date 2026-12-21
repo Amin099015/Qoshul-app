@@ -4,6 +4,39 @@ Format: hər dövr məqsəd → dəyişikliklər → verifikasiya → nəticə. 
 
 ---
 
+## Loop 69 — 2026-12-21 (ÇAT BƏRPASI + CI TƏMİRİ + RELEASE 120)
+
+**Məqsəd**: sahib direktivi — çat sistemini tam işlək vəziyyətə gətir, GitHub Actions xətasını düzəlt, APK-nı imzalı burax, 119/120 release-ləri düzəlt.
+
+### Canlı diaqnoz (istehsalat, demo101↔demo102 hesabları ilə)
+
+- `chat_send` / `chat_open` / `chat_history` / `chat_mark_read` / `recontact_person` — 200 OK (mesaj İKİ hesab arasında gedir-gəlir).
+- `chat_conversations` — 500: **42883 operator does not exist: uuid = text** (`conversations.event_id/group_id` text vs canlı `events.id/groups.id` uuid) → Mesajlar tabı həmişə boş.
+- `people_for_you` — 404 PGRST202 (istehsalatda funksiya yoxdur) → „Sənə uyğun insanlar“ dəsti boş.
+- CI run #9 (v0.120.0): Native job ADDIM 22 (APK imza qapısı) — `XƏTA: APK daimi D-148 sertifikatı ilə imzalanmayıb` (SHA-1 4bae0257… ≠ 246be942…): repo secret-ləri KOÇÜRMƏDƏ İTİB (`actions/secrets` = boş) → APK debug imzası ilə qurulub, qapı çökdü; D-286 beta job debug APK-nı PRE-RELEASE kimi qoydu.
+- `on.push.branches: ain]` YAML səhvi — main push-ları workflow-u işə salmırdı (yalnız tag push).
+
+### Dəyişikliklər
+
+- **SQL 0054** (`chat_conversations` bərpası): bütün uuid/text müqayisələri açıq `::text` cast-ları ilə — kontrakt dəyişməz, idempotent.
+- **SQL 0055** (`people_for_you` bərpası): kanonik 0012 kontraktı geri qaytarılır (istehsalatda yox idi), `first_photo_url` asılılığı aradan qaldırıldı.
+- **D-290 çat UI**: `ChatBackend.conversationsResult()` TİPLİ (Ok/Failed) nəticə; `chatListErrorV` state-i; xətada boş ekran YOX — glassmorphism kartı + „Təkrar cəhd et“; həqiqətən boş olduqda „İnsanları tap“ keçidi (AppShell → Route.People).
+- **D-291 insanları tap fallback-u**: `people_for_you` yoxdursa/boşdursa dəst `people_search_v3`-dən doldurulur (canlıda işləyir) → söhbət başlatma mümkün.
+- **D-292 glassmorphism**: GlassSurface brend tint gücü artırıldı (0.16/0.11) + radial „daxili işıq“ qatı; LiquidGlassSurface `tinted` parametri (alt-nav da canlı şüşə).
+- **D-293 CI**: `branches: [main]` düzəlişi; YENİ daimi imza sertifikatı (SHA-1 `4C:23:40:…:65:92` — köhnə D-148 secret-i itib, heç bir açıq APK onunla imzalanmayıb → update axını pozulmur); 7 secret bərpa edildi (SUPABASE_URL/ANON_KEY/GOOGLE_WEB_CLIENT_ID + 4 keystore secret).
+- Brend: `app_name` → „Qoşul“ (direktiv: brend adı hər yerdə Qoşul).
+
+### Verifikasiya
+
+- SQL lint: 46 fayl / 61 cədvəl / 285 funksiya — OK (lint_sql.py).
+- Canlı API e2e: demo101→demo102 mesaj çatdı, tarixçə oxundu, unread sıfırlandı, axtarış işlədi (yuxarıdakı cədvəl).
+- CI: Native (684 test + Lint + R8 APK + imza qapısı) / Service / Selfhost — yaşıl olana qədər iterasiya.
+- Release: v0.119.0-a işlək APK əlavə edildi; v0.120.0 tam release kimi yenidən nəşr olundu (imzalı APK + SHA-256).
+
+**Nəticə**: çat_axını (açılış→göndəriş→tarixçə→oxundu) istehsalatda tam yaşıl; Actions main-də işə düşür və imzalı APK release-ə çıxır.
+
+---
+
 ## Loop 1 — 2026-11-28
 
 **Məqsəd**: Phase 0 (kəşf) tamamlansın; P0 kritik xətalar (GPS, Google giriş, login gecikməsi) düzəldilsin.
