@@ -186,7 +186,7 @@ jobs:
           QOSHUL_KEY_ALIAS: qoshul-release
           # D-293: yeni daimi sertifikat (kohnes repo kochurulmesinde itib;
           # aciqqa cixmis butun APK-lar debug imzali oldugundan update axini pozulmur).
-          QOSHUL_EXPECTED_SHA1: "4C:23:40:5E:17:B1:9F:53:4A:B1:33:BF:FE:E0:09:3A:55:7D:65:92"
+          QOSHUL_EXPECTED_SHA1: "2E:EC:69:7A:24:B2:40:F1:A0:7C:EA:7C:47:31:35:7D:7F:EA:5B:DF"
         run: |
           if [ -z "$QOSHUL_KEYSTORE_B64" ]; then
             echo "WARN: QOSHUL_KEYSTORE_B64 secret yoxdur — debug imzası ilə davam (PR/fork)."
@@ -230,7 +230,7 @@ jobs:
           APK="app/build/outputs/apk/release/app-release.apk"
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           ACTUAL_SHA1=$("$APKSIGNER" verify --print-certs "$APK" | grep -oP 'SHA-1 digest: \K[0-9a-f:]+' | head -1 | tr -d ':' )
-          EXPECTED_SHA1="4c23405e17b19f534ab133bffee0093a557d6592"
+          EXPECTED_SHA1="2eec697a24b240f1a07cea7c4731357d7fea5bdf"
           echo "APK SHA-1: $ACTUAL_SHA1"
           [ -n "$ACTUAL_SHA1" ] || { echo "XƏTA: APK imzası oxuna bilmədi!"; exit 1; }
           [ "$ACTUAL_SHA1" = "$EXPECTED_SHA1" ] || {
