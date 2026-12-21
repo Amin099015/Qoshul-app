@@ -236,6 +236,9 @@ jobs:
           echo "OK: APK daimi sertifikatla imzalanıb — update axını təhlükəsizdir."
 
       - name: APK artifaktı
+        # D-286: imza qapısı uğursuz olsa belə APK artifaktı yüklənir —
+        # beta önizləmə jobu onu pre-release-ə qoya bilsin.
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: qoshul-native-apk
@@ -368,3 +371,54 @@ jobs:
               --notes-file release-notes.md
           fi
           echo "✔ Release hazır: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+
+  # D-286: D-148 imza qapısı keçmədikdə (keystore secret yoxdur) APK
+  # PRE-RELEASE kimi yayımlanır — "latest" DEYİL. UpdateChecker
+  # /releases/latest pre-release-ləri görmür → mövcud istifadəçiyə təsir yoxdur.
+  beta:
+    name: Beta pre-release — APK (D-286)
+    needs: [native]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.native.result != 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: APK artifaktını endir
+        uses: actions/download-artifact@v4
+        with:
+          name: qoshul-native-apk
+          path: apk
+
+      - name: Pre-release yarat (debug imza — istehsalat deyil)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          BASE="${TAG#v}"; BASE="${BASE%%-*}"
+          APK="Qoshul.az-v${BASE}-beta-debug.apk"
+          mv apk/app-release.apk "${APK}"
+          APK_SHA="$(sha256sum "${APK}" | cut -d' ' -f1)"
+          APK_MB="$(du -m "${APK}" | cut -f1)"
+          cat > notes.md <<'EOF'
+          ⚠️ **BETA — yalnız dizayn/UI önizləməsi. İstehsalat release-i DEYİL.**
+
+          1. **İmza:** D-148 daimi sertifikatı repo secret-ində yoxdur → APK debug açarı ilə imzalanıb. Mövcud Qoshul quraşdırmasının üzərinə QURAŞDIRILMIR (əvvəlcə köhnə tətbiq silinməlidir).
+          2. **Server:** `SUPABASE_URL` / `SUPABASE_ANON_KEY` secret-ləri yoxdur → konfiqurasiya PLACEHOLDER-dir. Giriş, mesajlaşma və „insanları tap“ İŞLƏMİR; yalnız ekranlar/dizayn görünür.
+          3. **Yeniləmə axını:** bu, pre-release-dir — tətbiqdəki yeniləmə yoxlaması (`releases/latest`) onu görmür, istifadəçilərə təklif olunmur.
+
+          Bu buraxılışdakı dəyişikliklər:
+          - **D-284** canlı şüşə dizayn qatı: brend tint qradiyenti, iki tonlu spekulyar kənar, dərinlik kölgəsi.
+          - **D-285** font audit düzəlişi: loq çərçivəsi ASCII, NetLogger `OK`/`ERR`/`←` — CI blokeri aradan qalxdı (684 test yaşıl).
+          - Repo istinadları `Amin099015/Qoshul-app`-a keçirildi (UpdateChecker, skriptlər, CI).
+          EOF
+          printf '\n---\n\n📦 `%s` · %s MB · SHA-256 `%s`\n' "${APK}" "${APK_MB}" "${APK_SHA}" >> notes.md
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${APK}" --clobber
+          else
+            gh release create "${TAG}" "${APK}" --prerelease \
+              --title "Qoshul.az v${BASE} — BETA (debug imza, serversiz)" \
+              --notes-file notes.md
+          fi
+          echo "✔ Pre-release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
