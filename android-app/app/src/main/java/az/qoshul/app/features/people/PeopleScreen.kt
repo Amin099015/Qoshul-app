@@ -195,17 +195,20 @@ internal suspend fun fetchPeopleForYou(limit: Int = 20): List<PeopleCardData> =
 
 /**
  * D-291: „insanları tap“ möhkəmliyi — `people_for_you` istehsalatda
- * olmadıqda (PGRST202) və ya boş qaytardıqda siyahı `people_search_v3`
- * (0044 — canlıda işləyir) üzərindən yenidən qurulur. Nəticə: dest heç
- * vaxt boş qalmır, istifadəçi yeni insan tapıb söhbət başlada bilir.
+ * olmadıqda (PGRST202) və ya boş qaytardıqda siyahı `search_users`
+ * (0009 — boş sorğuda hamını qaytarır, canlı test) üzərindən yenidən
+ * qurulur. Nəticə: dest heç vaxt boş qalmır, istifadəçi yeni insan
+ * tapıb söhbət başlada bilir.
  * Kartın görünüşü eynidir (PeopleCardData), düymələr/block axını dəyişmir.
  */
 internal suspend fun fetchPeopleFallback(limit: Int = 20): List<PeopleCardData> =
     withContext(Dispatchers.IO) {
         runCatching {
             val c = SupabaseBackend.client ?: return@runCatching emptyList()
+            // search_users (0009) BOŞ sorğuda HAMINI qaytarır (people_search_v3
+            // ən azı 2 simvol tələb edir — boş sorğu [] verir, canlı test).
             val root = c.postgrest.rpc(
-                function = "people_search_v3",
+                function = "search_users",
                 parameters = kotlinx.serialization.json.buildJsonObject {
                     put("p_query", kotlinx.serialization.json.JsonPrimitive(""))
                 },
@@ -216,19 +219,17 @@ internal suspend fun fetchPeopleFallback(limit: Int = 20): List<PeopleCardData> 
             val out = mutableListOf<PeopleCardData>()
             for (el in arr) {
                 val o = (el as? JsonObject) ?: continue
-                val id = o.str("id")
+                val id = o.str("person_id")
                 if (id.isBlank()) continue
-                val full = o.str("full_name")
+                val full = o.str("display_name").trim()
                 out.add(
                     PeopleCardData(
                         id = id,
                         username = o.str("username"),
-                        // full_name tək sahədir → ad/familiya bölüşdürməsi
+                        // display_name tək sahədir → ad/familiya bölüşdürməsi
                         firstName = full.substringBefore(' ').trim(),
                         lastName = full.substringAfter(' ', "").trim(),
                         city = o.str("city"),
-                        photoUrl = o.str("avatar"),
-                        interests = o.strList("interests"),
                     ),
                 )
             }

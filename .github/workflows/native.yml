@@ -412,7 +412,7 @@ jobs:
 
           Bu buraxılışdakı dəyişikliklər:
           - **D-290** çat siyahısı xəta vəziyyəti: server xətası boş ekran YOX — aydın mesaj + təkrar cəhd; „İnsanları tap“ keçidi.
-          - **D-291** „insanları tap“ fallback-u: people_for_you yoxdansa people_search_v3 ilə dəst doldurulur.
+          - **D-291** „insanları tap“ fallback-u: people_for_you yoxdansa search_users ilə dəst doldurulur.
           - **D-292** canlı glassmorphism qatı: zümrüd+kəhrəba brend işığı, daxili işıq ləkəsi, canlı alt-nav.
           - **D-293** CI təmiri: main trigger düzəlişi + yeni daimi imza sertifikatı.
           EOF

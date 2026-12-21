@@ -21,7 +21,7 @@ Format: hər dövr məqsəd → dəyişikliklər → verifikasiya → nəticə. 
 - **SQL 0054** (`chat_conversations` bərpası): bütün uuid/text müqayisələri açıq `::text` cast-ları ilə — kontrakt dəyişməz, idempotent.
 - **SQL 0055** (`people_for_you` bərpası): kanonik 0012 kontraktı geri qaytarılır (istehsalatda yox idi), `first_photo_url` asılılığı aradan qaldırıldı.
 - **D-290 çat UI**: `ChatBackend.conversationsResult()` TİPLİ (Ok/Failed) nəticə; `chatListErrorV` state-i; xətada boş ekran YOX — glassmorphism kartı + „Təkrar cəhd et“; həqiqətən boş olduqda „İnsanları tap“ keçidi (AppShell → Route.People).
-- **D-291 insanları tap fallback-u**: `people_for_you` yoxdursa/boşdursa dəst `people_search_v3`-dən doldurulur (canlıda işləyir) → söhbət başlatma mümkün.
+- **D-291 insanları tap fallback-u**: `people_for_you` yoxdursa/boşdursa dəst `search_users`-dan doldurulur (boş sorğu → hamı; canlıda test edildi) → söhbət başlatma mümkün.
 - **D-292 glassmorphism**: GlassSurface brend tint gücü artırıldı (0.16/0.11) + radial „daxili işıq“ qatı; LiquidGlassSurface `tinted` parametri (alt-nav da canlı şüşə).
 - **D-293 CI**: `branches: [main]` düzəlişi; YENİ daimi imza sertifikatı (SHA-1 `2E:EC:69:7A:24:B2:40:F1:A0:7C:EA:7C:47:31:35:7D:7F:EA:5B:DF` (tək parol — PKCS12/AGP uyğunluğu) — köhnə D-148 secret-i itib, heç bir açıq APK onunla imzalanmayıb → update axını pozulmur); 7 secret bərpa edildi (SUPABASE_URL/ANON_KEY/GOOGLE_WEB_CLIENT_ID + 4 keystore secret).
 - Brend: `app_name` → „Qoşul“ (direktiv: brend adı hər yerdə Qoşul).
