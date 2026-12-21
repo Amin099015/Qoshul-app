@@ -99,9 +99,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -118,6 +120,7 @@ import az.qoshul.app.core.model.reportReasons
 import az.qoshul.app.core.motion.StaggerIn
 import az.qoshul.app.core.motion.TypingDots
 import az.qoshul.app.core.motion.pressable
+import az.qoshul.app.core.glass.GlassSurface
 import az.qoshul.app.core.theme.Q
 import az.qoshul.app.core.theme.T
 import az.qoshul.app.core.ui.AvatarImage
@@ -128,9 +131,86 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
+/**
+ * D-290: söhbət siyahısının boş/xəta vəziyyəti — glassmorphism kart.
+ * Əvvəlki `EmptyState` yalnız mətn idi: server xətası boş ekrana bənzəyirdi
+ * və istifadəçi heç nə edə bilmirdi. İndi: yaşıl-kəhrəba şüşə kartı, aydın
+ * başlıq + tam genişlikli (kəsilməyən) brend düyməsi.
+ */
+@Composable
+private fun ChatListStateCard(
+    title: String,
+    message: String,
+    actionLabel: String,
+    onAction: () -> Unit,
+) {
+    GlassSurface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 26.dp, bottom = 12.dp),
+        shape = RoundedCornerShape(24.dp),
+        luminance = 0.46f,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(Q.secondary, Q.rankBadgeBg))),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Filled.ChatBubbleOutline,
+                    contentDescription = null,
+                    tint = Q.primaryText,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Text(title, style = T.h2, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                message,
+                style = T.bodySm.copy(color = Q.mutedFg),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(18.dp))
+            // Tam genişlikli brend düyməsi — kartın iç paddingində, heç vaxt kəsilmir.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Q.rPill))
+                    .background(Q.primary)
+                    .pressable(onClick = onAction)
+                    .padding(vertical = 13.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    actionLabel,
+                    style = T.label.copy(color = Q.primaryFg),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+
 /** Söhbətlər tabı — vahid siyahı (server conversations) + otaq. */
 @Composable
-fun ChatsScreen(people: PeopleEngine, chat: ChatEngine, ecosystem: EcosystemEngine, sync: SyncEngine, chatFocus: ChatFocusState? = null) {
+fun ChatsScreen(
+    people: PeopleEngine,
+    chat: ChatEngine,
+    ecosystem: EcosystemEngine,
+    sync: SyncEngine,
+    chatFocus: ChatFocusState? = null,
+    onOpenPeople: () -> Unit = {},
+) {
     val st by people.state.collectAsStateWithLifecycle()
 
     // Açıldıqda siyahını serverdən yenilə (chat_conversations RPC).
@@ -176,14 +256,20 @@ fun ChatsScreen(people: PeopleEngine, chat: ChatEngine, ecosystem: EcosystemEngi
             onBack = { chat.closeConversation() },
         )
     } else {
-        ConversationList(people, chat, ecosystem, sync)
+        ConversationList(people, chat, ecosystem, sync, onOpenPeople)
     }
 }
 
 // ═════════════════════════ Söhbət siyahısı ═════════════════════════
 
 @Composable
-private fun ConversationList(people: PeopleEngine, chat: ChatEngine, ecosystem: EcosystemEngine, sync: SyncEngine) {
+private fun ConversationList(
+    people: PeopleEngine,
+    chat: ChatEngine,
+    ecosystem: EcosystemEngine,
+    sync: SyncEngine,
+    onOpenPeople: () -> Unit = {},
+) {
     val st by people.state.collectAsStateWithLifecycle()
     val conversations = st.conversations
     // ═══ Loop 37 (texniki tələb 2 — „Şəxsi Söhbətlər və Qrupların
@@ -428,15 +514,29 @@ private fun ConversationList(people: PeopleEngine, chat: ChatEngine, ecosystem: 
                 }
             } else if (shownConvs.isEmpty()) {
                 item(key = "empty") {
-                    EmptyState(
-                        icon = Icons.Filled.ChatBubbleOutline,
-                        text = when (chatTab) {
-                            1 -> "Hələ şəxsi söhbət yoxdur.\nTədbirə qoşul və ya maraq bildir — təkbətək söhbətlər burada açılır."
-                            2 -> "Hələ qrup söhbəti yoxdur.\nTədbir qruplarına qoşul — yazışmalar burada görünür."
-                            else -> "Hələ söhbət yoxdur.\nTədbirə qoşul və ya maraq bildir — " +
-                                "söhbətlər burada açılır."
-                        },
-                    )
+                    // D-290: boş ekran artıq səssiz deyil — server xətası
+                    // olduqda aydın mesaj + təkrar cəhd, həqiqətən boş
+                    // olduqda isə „insanları tap“ keçidi (glassmorphism kart).
+                    val listError = st.chatListError
+                    if (listError.isNotBlank()) {
+                        ChatListStateCard(
+                            title = "Söhbətlər yüklənmədi",
+                            message = listError,
+                            actionLabel = "Təkrar cəhd et",
+                            onAction = { chat.retryConversations() },
+                        )
+                    } else {
+                        ChatListStateCard(
+                            title = "Hələ söhbət yoxdur",
+                            message = when (chatTab) {
+                                1 -> "Tədbirə qoşul və ya maraq bildir — təkbətək söhbətlər burada açılır."
+                                2 -> "Tədbir qruplarına qoşul — yazışmalar burada görünür."
+                                else -> "Yeni insanlarla tanış ol, söhbəti burada başlat."
+                            },
+                            actionLabel = "İnsanları tap",
+                            onAction = onOpenPeople,
+                        )
+                    }
                 }
             } else {
                 // — vahid söhbət siyahısı (DM + EVENT + GROUP birlikdə) —
@@ -467,7 +567,7 @@ private fun ConversationList(people: PeopleEngine, chat: ChatEngine, ecosystem: 
             }
         }
     }
-    // ═══ V2 (Addım 4): Şip-Şak tam-ekran qatları ═══
+// ═══ V2 (Addım 4): Şip-Şak tam-ekran qatları ═══
     if (snapCameraOpen) {
         az.qoshul.app.features.snaps.SnapCameraSheet(
             engine = ecosystem,

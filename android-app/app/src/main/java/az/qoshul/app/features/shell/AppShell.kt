@@ -314,7 +314,9 @@ fun AppShell(
                             },
                         )
                         1 -> MapScreen(eng.profile, eng.events, eng.people, eng.venue, eng.notif, eng.ecosystem, eng.qr, nav, focus)
-                        2 -> ChatsScreen(eng.people, eng.chat, eng.ecosystem, eng.sync, chatFocus)
+                        // D-290: boş söhbət siyahısından „İnsanları tap“ keçidi
+                        2 -> ChatsScreen(eng.people, eng.chat, eng.ecosystem, eng.sync, chatFocus,
+                            onOpenPeople = { nav.push(Route.People) })
                         // 0.96: „Tədbirlər“ slotu — birbaşa açılır
                         4 -> az.qoshul.app.features.events.EventsScreen(
                             eng.profile, eng.events, eng.venue, eng.tour, eng.notif, eng.ecosystem, eng.qr, nav, focus,

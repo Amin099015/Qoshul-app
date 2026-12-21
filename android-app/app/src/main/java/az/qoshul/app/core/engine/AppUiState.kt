@@ -177,6 +177,8 @@ data class AppUiState(
     val openConversation: ChatConversation? = null,
     val chatMessages: Map<String, List<ChatMsg>> = emptyMap(),
     val chatLoading: Boolean = false,
+    /** D-290: söhbət siyahısı yüklənmə xətası (boş = xəta yoxdur; UI retry göstərir). */
+    val chatListError: String = "",
     /** Loop 31: universal tarixçə (bütün funksiyalar). */
     val activity: List<ActivityEntry> = emptyList(),
     /** Loop 31: referal linkləri + iddialar tarixçəsi. */

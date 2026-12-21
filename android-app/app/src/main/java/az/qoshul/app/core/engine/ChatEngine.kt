@@ -263,29 +263,42 @@ class ChatEngine internal constructor(c: QoshulCore) : EngineBase(c) {
         val s = scope ?: return
         if (!az.qoshul.app.core.backend.BackendConfig.isConfigured) return
         s.launch {
-            // Loop 38: ChatBackend.conversations — hostile-parse + dedup
-            val list = az.qoshul.app.core.backend.ChatBackend.conversations()
-            if (list.isNotEmpty()) {
-                // lokalkı optimistic placeholder-lərin üzərinə server həqiqəti
-                conversationsV.clear()
-                conversationsV.addAll(list)
-                openConversationV = openConversationV?.let { o ->
-                    list.firstOrNull { it.id == o.id } ?: o
+            // D-290: TİPLİ nəticə — xəta artıq səssiz boş siyahı deyil.
+            when (val r = az.qoshul.app.core.backend.ChatBackend.conversationsResult()) {
+                is az.qoshul.app.core.backend.ChatListResult.Ok -> {
+                    chatListErrorV = ""
+                    val list = r.items
+                    if (list.isNotEmpty()) {
+                        // lokalkı optimistic placeholder-lərin üzərinə server həqiqəti
+                        conversationsV.clear()
+                        conversationsV.addAll(list)
+                        openConversationV = openConversationV?.let { o ->
+                            list.firstOrNull { it.id == o.id } ?: o
+                        }
+                    }
+                    emit()
                 }
-                emit()
-            } else if (conversationsV.isEmpty()) {
-                // V0.100 (V3 Faza 2): server xətası / oflayn — keşdən
-                // hidratasiya (Çat tab-ı restartdan sonra da dolu açılır;
-                // şəbəkə qayıdanda növbəti refresh həqiqəti yazır)
-                val cached = runCatching {
-                    az.qoshul.app.core.backend.ChatBackend.cachedConversations()
-                }.getOrNull()
-                if (!cached.isNullOrEmpty()) {
-                    conversationsV.addAll(cached)
+                is az.qoshul.app.core.backend.ChatListResult.Failed -> {
+                    // Server xətası: mövcud lokal siyahı SAXLANILIR (data itkisi yox),
+                    // UI-a aydın mesaj gedir; keş varsa ondан hidratasiya belə cəhd olunur.
+                    chatListErrorV = r.message
+                    if (conversationsV.isEmpty()) {
+                        val cached = runCatching {
+                            az.qoshul.app.core.backend.ChatBackend.cachedConversations()
+                        }.getOrNull()
+                        if (!cached.isNullOrEmpty()) conversationsV.addAll(cached)
+                    }
                     emit()
                 }
             }
         }
+    }
+
+    /** D-290: söhbət siyahısını yenidən yüklə (UI „Təkrar cəhd et“ düyməsi). */
+    fun retryConversations() {
+        chatListErrorV = ""
+        emit()
+        refreshConversations()
     }
 
 

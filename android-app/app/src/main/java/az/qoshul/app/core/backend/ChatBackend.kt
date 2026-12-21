@@ -62,6 +62,18 @@ data class ChatSendResult(
     val error: String = "",
 )
 
+/**
+ * D-290: söhbət siyahısı nəticəsi — „boş“ ilə „xəta“ ayrılır.
+ * Əvvəl hər failure boş siyahıya düşürdü (səssiz uğursuzluq): ekran boş
+ * görünür, istifadəçi mesajlaşmanın işləmədiyini güman edirdi. İndi UI
+ * xətada aydın mesaj + təkrar cəhd göstərir, boş siyahıda isə „insanları
+ * tap“ təklifini.
+ */
+sealed class ChatListResult {
+    data class Ok(val items: List<ChatConversation>) : ChatListResult()
+    data class Failed(val message: String) : ChatListResult()
+}
+
 object ChatBackend {
 
     // ─────────────────────────── UUID qapısı ───────────────────────────
@@ -260,11 +272,34 @@ object ChatBackend {
      * V0.100 (V3 Faza 2, offline-first): uğurlu fetch XAM JSON-u keşə yazılır
      * (ChatOfflineCache) — restartda Çat tabı boş gözləmir.
      */
-    suspend fun conversations(): List<ChatConversation> {
-        val arr = rpcArray("chat_conversations")
+    suspend fun conversations(): List<ChatConversation> =
+        when (val r = conversationsResult()) {
+            is ChatListResult.Ok -> r.items
+            is ChatListResult.Failed -> emptyList()
+        }
+
+    /**
+     * D-290: söhbət siyahısı — TİPLİ nəticə. Xəta səssizcə boş siyahıya
+     * çevrilmir: UI `Failed` olduqda aydın mesaj + təkrar cəhd göstərir.
+     * `chat_conversations`-un canlı xətası (42883 uuid=text) məhz bu yolla
+     * aşkarlanıb — əvvəl boş ekran kimi görünürdü.
+     */
+    suspend fun conversationsResult(): ChatListResult {
+        val res = QoshulApi.rpc("chat_conversations")
+        val err = res.exceptionOrNull()
+        if (err != null) {
+            return ChatListResult.Failed(QoshulApi.messageOf(err, "Söhbətlər yüklənmədi."))
+        }
+        val el = res.getOrNull()
+            ?: return ChatListResult.Failed("Serverdən məlumat gəlmədi.")
+        val arr = when (el) {
+            is JsonArray -> el
+            is JsonObject -> (el["data"] as? JsonArray) ?: JsonArray(emptyList())
+            else -> JsonArray(emptyList())
+        }
         val list = parseConversations(arr)
         if (list.isNotEmpty()) az.qoshul.app.core.v3.ChatOfflineCache.save(arr)
-        return list
+        return ChatListResult.Ok(list)
     }
 
     /** Restart hidratasiyası: keşdəki XAM JSON → EYNİ parser → siyahı. */

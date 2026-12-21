@@ -184,6 +184,13 @@ interface QoshulCoreApi {
     val chatMsgsV: MutableMap<String, MutableList<ChatMsg>>
     val chatHistoryEndV: MutableSet<String>
     var chatLoadingV: Boolean
+    /**
+     * D-290: söhbət siyahısı yüklənmə xətası (boş sətir = xəta yoxdur).
+     * Əvvəl `chat_conversations` xətası səssizcə boş siyahıya çevrilirdi —
+     * ekran boş görünür, istifadəçi „mesajlaşma işləmir“ güman edirdi.
+     * İndi UI aydın xəta vəziyyəti + təkrar cəhd düyməsi göstərir.
+     */
+    var chatListErrorV: String
     var chatLocalId: Long
     val activityV: MutableList<ActivityEntry>
     var referralLinksV: MutableList<ReferralLink>
@@ -461,6 +468,7 @@ class QoshulCore(
     override val chatMsgsV = mutableMapOf<String, MutableList<ChatMsg>>()
     override val chatHistoryEndV = mutableSetOf<String>()
     override var chatLoadingV = false
+    override var chatListErrorV = ""
     override var chatLocalId = -1L
     // Universal tarixçə (bütün funksiyalar üçün) — növbə + nümayiş.
     override val activityV = mutableListOf<ActivityEntry>()
@@ -599,6 +607,7 @@ class QoshulCore(
         openConversation = openConversationV,
         chatMessages = chatMsgsV.mapValues { it.value.toList() },
         chatLoading = chatLoadingV,
+        chatListError = chatListErrorV,
         activity = activityV.toList(),
         referralLinks = referralLinksV.toList(),
         passedHistory = passedHistoryV.toList(),

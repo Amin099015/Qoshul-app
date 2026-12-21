@@ -194,6 +194,60 @@ internal suspend fun fetchPeopleForYou(limit: Int = 20): List<PeopleCardData> =
     }
 
 /**
+ * D-291: „insanları tap“ möhkəmliyi — `people_for_you` istehsalatda
+ * olmadıqda (PGRST202) və ya boş qaytardıqda siyahı `people_search_v3`
+ * (0044 — canlıda işləyir) üzərindən yenidən qurulur. Nəticə: dest heç
+ * vaxt boş qalmır, istifadəçi yeni insan tapıb söhbət başlada bilir.
+ * Kartın görünüşü eynidir (PeopleCardData), düymələr/block axını dəyişmir.
+ */
+internal suspend fun fetchPeopleFallback(limit: Int = 20): List<PeopleCardData> =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            val c = SupabaseBackend.client ?: return@runCatching emptyList()
+            val root = c.postgrest.rpc(
+                function = "people_search_v3",
+                parameters = kotlinx.serialization.json.buildJsonObject {
+                    put("p_query", kotlinx.serialization.json.JsonPrimitive(""))
+                },
+            ).decodeAs<JsonElement>()
+            val arr = (root as? JsonArray)
+                ?: ((root as? JsonObject)?.get("data") as? JsonArray)
+                ?: return@runCatching emptyList()
+            val out = mutableListOf<PeopleCardData>()
+            for (el in arr) {
+                val o = (el as? JsonObject) ?: continue
+                val id = o.str("id")
+                if (id.isBlank()) continue
+                val full = o.str("full_name")
+                out.add(
+                    PeopleCardData(
+                        id = id,
+                        username = o.str("username"),
+                        // full_name tək sahədir → ad/familiya bölüşdürməsi
+                        firstName = full.substringBefore(' ').trim(),
+                        lastName = full.substringAfter(' ', "").trim(),
+                        city = o.str("city"),
+                        photoUrl = o.str("avatar"),
+                        interests = o.strList("interests"),
+                    ),
+                )
+            }
+            out.distinctBy { it.id }.take(limit)
+        }.getOrDefault(emptyList())
+    }
+
+/**
+ * D-291: əsas siyahı + fallback zənciri. Əvvəl `people_for_you` xətası
+ * boş dəst demək idi; indi ikinci mənbə var və boş qalırsa yalnız o zaman
+ * „EMPTY“ xətası göstərilir.
+ */
+internal suspend fun fetchPeopleWithFallback(limit: Int = 20): List<PeopleCardData> {
+    val primary = fetchPeopleForYou(limit)
+    if (primary.isNotEmpty()) return primary
+    return fetchPeopleFallback(limit)
+}
+
+/**
  * Kart desti ekranı — Loop 60 dizaynı, eyni məntiq: dartılabilir dəst +
  * dairəvi hərəkət düymələri; swipe → engine.swipe (server avtoriteti,
  * D-176); match → dialoq → söhbət; maraq (match-siz) → D-187 qaydasıyla
@@ -213,7 +267,7 @@ fun PeopleScreen(
 
     suspend fun reload() {
         loading = true; error = ""
-        val r = fetchPeopleForYou()
+        val r = fetchPeopleWithFallback()
         cards = r; loading = false
         if (r.isEmpty()) error = "EMPTY"
     }
