@@ -5,8 +5,8 @@ package az.qoshul.app.core.log
  * Loop 68 — ŞƏBƏKƏ LOGU (Ktor).
  *
  * Hər HTTP sorğu/cavab loqa düşür:
- *   ✓ [supabase] POST https://…/rest/v1/rpc/join_event → 200 (142 ms) req={"p_event_id":…}
- *   ⇠ [supabase] 200 POST /rest/v1/rpc/join_event cavab: {"ok":true}
+ *   OK [supabase] POST https://…/rest/v1/rpc/join_event → 200 (142 ms) req={"p_event_id":…}
+ *   ← [supabase] 200 POST /rest/v1/rpc/join_event cavab: {"ok":true}
  *   × [m4] GET https://…/m4/config — HttpRequestTimeoutException: … (20001 ms)
  *
  * Texniki qərar (Ktor 3.6.2 mənbəyindən yoxlanılıb): cavab body-si
@@ -62,7 +62,7 @@ val NetLogPlugin: ClientPlugin<NetLogConfig> = createClientPlugin("QoshulNetLog"
             val call = execute(request)
             val ms = (System.nanoTime() - start) / 1_000_000
             val status = call.response.status
-            val mark = if (status.isSuccess()) "✓" else "×"
+            val mark = if (status.isSuccess()) "OK" else "ERR"
             AppLog.net(
                 "$mark [$tag] $method $url → ${status.value} ($ms ms)$bodyDesc",
                 rateKey = "$tag $method $seg ${status.value}",
@@ -101,7 +101,7 @@ internal object NetLogBody {
             val text = r.bodyAsText()
             if (text.isBlank()) return
             AppLog.net(
-                "⇠ [$tag] ${r.status.value} ${r.request.method.value} " +
+                "← [$tag] ${r.status.value} ${r.request.method.value} " +
                     "${lastSegment(r.request.url.encodedPath)} cavab: ${LogFormat.clip(text, 1200)}",
                 rateKey = "$tag ${lastSegment(r.request.url.encodedPath)} cavab",
             )
