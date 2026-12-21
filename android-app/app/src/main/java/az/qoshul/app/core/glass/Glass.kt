@@ -69,17 +69,21 @@ fun GlassSurface(
     // D-237 (Loop 68 — „daha canlı, glassmorphism ön planda“): şüşə səthi
     // brend işıq qatı alır — yaşıl→kəhrəba diaqonal tint (çox aşağı alfa,
     // mətn oxunaqlılığına toxunmur) + iki tonlu spekulyar kənar.
-    val tintHead = Q.primary.copy(alpha = if (dark) 0.18f else 0.10f)
-    val tintTail = Q.accent.copy(alpha = if (dark) 0.12f else 0.07f)
+    // D-292: tint gücü artırıldı (0.10→0.16 / 0.07→0.11) + üçüncü qat —
+    // zümrüd „daxili işıq“ ləkəsi (sol-üst) və kəhrəba „saat“ bağışığı
+    // (sağ-alt) → şüşə canlı görünür, amma mətn kontrastı qorunur.
+    val tintHead = Q.primary.copy(alpha = if (dark) 0.24f else 0.16f)
+    val tintTail = Q.accent.copy(alpha = if (dark) 0.18f else 0.11f)
+    val glow = if (dark) Color(0xFF2E7D5B) else Color(0xFF7BE3A6)
     val rimHead = if (dark) {
-        Color(0xFFB9CFC0).copy(alpha = 0.42f)
+        Color(0xFFCFE8D6).copy(alpha = 0.55f)
     } else {
-        Color.White.copy(alpha = 0.85f)
+        Color.White.copy(alpha = 0.92f)
     }
     val rimTail = if (dark) {
-        Color(0xFF8FA596).copy(alpha = 0.14f)
+        Color(0xFF8FA596).copy(alpha = 0.20f)
     } else {
-        Color.White.copy(alpha = 0.26f)
+        Color.White.copy(alpha = 0.34f)
     }
     Box(
         modifier = modifier
@@ -102,6 +106,15 @@ fun GlassSurface(
                     start = Offset.Zero,
                     end = Offset.Infinite,
                     colors = listOf(tintHead, Color.Transparent, tintTail),
+                ),
+                shape,
+            )
+            // D-292: daxili işıq ləkəsi (zümrüd) — şüşənin „canlı“ dərinliyi
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(glow.copy(alpha = 0.22f), Color.Transparent),
+                    center = Offset.Zero,
+                    radius = 620f,
                 ),
                 shape,
             )
@@ -159,7 +172,10 @@ fun GlassPill(
 fun LiquidGlassSurface(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(24.dp),
+    /** Şüşələnmə gücü (0..1). */
     intensity: Float = 0.1f,
+    /** D-292: brend işıq qatı (zümrüd→kəhrəba) — yeni „canlı şüşə“ rejimi. */
+    tinted: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val g = intensity.coerceIn(0f, 1f)
@@ -195,6 +211,21 @@ fun LiquidGlassSurface(
                     ),
                 ),
                 shape,
+            )
+            // D-292: brend işıq qatı — alt nav/bafta da canlı şüşə dilində
+            .then(
+                if (tinted) Modifier.background(
+                    Brush.linearGradient(
+                        start = Offset.Zero,
+                        end = Offset.Infinite,
+                        colors = listOf(
+                            Q.primary.copy(alpha = if (dark) 0.22f else 0.14f),
+                            Color.Transparent,
+                            Q.accent.copy(alpha = if (dark) 0.16f else 0.10f),
+                        ),
+                    ),
+                    shape,
+                ) else Modifier,
             )
             .border(1.dp, rimColor, shape)
     ) { content() }
