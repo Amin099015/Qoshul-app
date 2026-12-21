@@ -32,7 +32,7 @@ if [ -z "$TOKEN" ]; then
   echo "XƏTA: remote.origin.url-də token yoxdur" >&2; exit 1
 fi
 AUTH="Authorization: Bearer $TOKEN"
-API="https://api.github.com/repos/Abdullayews/Qoshul.az"
+API="https://api.github.com/repos/Amin099015/Qoshul-app"
 ACCEPT="Accept: application/vnd.github+json"
 
 # ── 1) Son 2 release APK ölçüsü (+ ± delta) ──

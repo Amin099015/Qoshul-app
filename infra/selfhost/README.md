@@ -127,7 +127,7 @@ checked again on 2026-12-06.
 ### Starting the stack
 
 ```bash
-git clone https://github.com/Abdullayews/Qoshul.az.git
+git clone https://github.com/Amin099015/Qoshul-app.git
 cd Qoshul.az/infra/selfhost
 
 cp .env.example .env

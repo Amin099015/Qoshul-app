@@ -142,7 +142,7 @@ object AppLog {
             sb.append("\n").append(memoryLine(a)).append(" · batareya ").append(battery(a))
             sb.append(" · sessiya #").append(sessionNo)
         }
-        sb.append("\n────────────────────────────────────────────────────────────\n")
+        sb.append("\n------------------------------------------------------------\n")
         sb.append(runCatching { s.snapshotTail(EXPORT_MAX_BYTES) }.getOrElse { "loq oxunmadı: $it" })
         return sb.toString()
     }
@@ -156,14 +156,14 @@ object AppLog {
     private fun onCrash(t: Thread, e: Throwable) {
         val s = store ?: return
         val sb = StringBuilder(6_000)
-        sb.append("╔══════ ÇÖKMƏ (uncaught) ══════╗\n")
+        sb.append("+====== ÇÖKMƏ (uncaught) ======+\n")
         sb.append("thread: ").append(t.name).append(" (id ").append(t.id).append(")\n")
         sb.append(LogFormat.throwableFull(e)).append('\n')
         val a = app
         if (a != null) {
             sb.append(memoryLine(a)).append(" · batareya ").append(battery(a)).append('\n')
         }
-        sb.append("── son 120 loq sətri (çökmədən əvvəl) ──\n")
+        sb.append("-- son 120 loq sətri (çökmədən əvvəl) --\n")
         for (line in s.recent(120)) sb.append(line).append('\n')
         s.addDirect(LogCat.ERR, sb.toString())
         s.flushSync()
@@ -190,8 +190,8 @@ object AppLog {
         val night = (cfg.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
         val sb = StringBuilder(1_400)
-        sb.append("╔════════════ QOSHUL SESSİYA #").append(sessionNo)
-            .append(" ════════════╗\n")
+        sb.append("+============ QOSHUL SESSİYA #").append(sessionNo)
+            .append(" ============+\n")
         sb.append("başlanğıc : ").append(LogFormat.stamp(System.currentTimeMillis())).append('\n')
         sb.append("app       : ").append(az.qoshul.app.BuildConfig.VERSION_NAME).append(" (")
             .append(az.qoshul.app.BuildConfig.VERSION_CODE).append(") debug=").append(debug)
@@ -221,7 +221,7 @@ object AppLog {
         ).append('\n')
         sb.append("analitika sessiyası: ").append(runCatching { az.qoshul.app.core.analytics.Analytics.sessionId }.getOrDefault("-"))
             .append('\n')
-        sb.append("╚══════════════════════════════════════════════╝")
+        sb.append("+----------------------------------------------+")
         return sb.toString()
     }
 

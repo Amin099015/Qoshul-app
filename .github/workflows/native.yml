@@ -348,7 +348,7 @@ jobs:
 
           📦 **APK:** \`${APK}\` · ${APK_MB} MB · SHA-256 \`${APK_SHA}\`
 
-          **Quraşdırma:** Android 7.0+ (minSdk 24) · beta imzası · [README bələdçisi](https://github.com/Abdullayews/Qoshul.az#readme)
+          **Quraşdırma:** Android 7.0+ (minSdk 24) · beta imzası · [README bələdçisi](https://github.com/Amin099015/Qoshul-app#readme)
 
           <sub>Qoshul.az — Azərbaycanın sosial platforması</sub>"
           if gh release view "${TAG}" > /dev/null 2>&1; then

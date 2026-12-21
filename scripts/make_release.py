@@ -19,7 +19,7 @@ import time
 import urllib.request
 import zipfile
 
-REPO = "Abdullayews/Qoshul.az"
+REPO = "Amin099015/Qoshul-app"
 
 
 def token() -> str:
@@ -105,7 +105,7 @@ def main() -> int:
             "name": f"Qoshul.az v{version} (Beta)",
             "body": (f"Qoshul.az v{version}-beta\n\n"
                      f"APK: {len(apk_bytes):,} bayt · SHA-256 `{sha}`\n\n"
-                     "Quraşdırma: https://github.com/Abdullayews/Qoshul.az#readme"),
+                     "Quraşdırma: https://github.com/Amin099015/Qoshul-app#readme"),
             "prerelease": True,
         }, tok=tok)
         print(f"release {tag} yaradıldı (id={rel['id']})")

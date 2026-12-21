@@ -86,7 +86,7 @@ You need JDK 21, the Android SDK (platform 37, build-tools 36.0.0), Rust stable 
 the Rust library inside the APK, the Android NDK.
 
 ```bash
-git clone https://github.com/Abdullayews/Qoshul.az.git
+git clone https://github.com/Amin099015/Qoshul-app.git
 cd Qoshul.az
 
 # Rust core
@@ -136,7 +136,7 @@ variables of the same name:
 
 CI builds a signed release APK on every push to `main` that changes the app, the
 backend, the service or the workflow. Pushing a tag that starts with `v` publishes the
-APK on the [Releases page](https://github.com/Abdullayews/Qoshul.az/releases) with its
+APK on the [Releases page](https://github.com/Amin099015/Qoshul-app/releases) with its
 size and SHA-256 checksum. The tag must be an annotated tag; its message becomes the
 release notes.
 

@@ -1,6 +1,6 @@
 # Release Tarixçəsi (APK — GitHub Releases)
 
-> Spesifikasiya §8.8/§13.4. Hər release: tag + APK + qeydlər. Repo: github.com/Abdullayews/Qoshul.az/releases
+> Spesifikasiya §8.8/§13.4. Hər release: tag + APK + qeydlər. Repo: github.com/Amin099015/Qoshul-app/releases
 
 | Tag | versionCode | Tarix | Əsas dəyişiklik | DB miqrasiya |
 |---|---|---|---|---|

@@ -7,7 +7,7 @@ package az.qoshul.app.core.log
  * Hər HTTP sorğu/cavab loqa düşür:
  *   ✓ [supabase] POST https://…/rest/v1/rpc/join_event → 200 (142 ms) req={"p_event_id":…}
  *   ⇠ [supabase] 200 POST /rest/v1/rpc/join_event cavab: {"ok":true}
- *   ✗ [m4] GET https://…/m4/config — HttpRequestTimeoutException: … (20001 ms)
+ *   × [m4] GET https://…/m4/config — HttpRequestTimeoutException: … (20001 ms)
  *
  * Texniki qərar (Ktor 3.6.2 mənbəyindən yoxlanılıb): cavab body-si
  * `ResponseObserver` ilə oxunur — o, body-nin SURƏTİNİ verir, əslini
@@ -62,7 +62,7 @@ val NetLogPlugin: ClientPlugin<NetLogConfig> = createClientPlugin("QoshulNetLog"
             val call = execute(request)
             val ms = (System.nanoTime() - start) / 1_000_000
             val status = call.response.status
-            val mark = if (status.isSuccess()) "✓" else "✗"
+            val mark = if (status.isSuccess()) "✓" else "×"
             AppLog.net(
                 "$mark [$tag] $method $url → ${status.value} ($ms ms)$bodyDesc",
                 rateKey = "$tag $method $seg ${status.value}",
@@ -72,7 +72,7 @@ val NetLogPlugin: ClientPlugin<NetLogConfig> = createClientPlugin("QoshulNetLog"
             val ms = (System.nanoTime() - start) / 1_000_000
             val kind = if (t is CancellationException) "ləğv edildi" else "XƏTA"
             AppLog.net(
-                "✗ [$tag] $method $url — $kind: ${t.javaClass.simpleName}: ${t.message?.take(200)} ($ms ms)$bodyDesc",
+                "× [$tag] $method $url — $kind: ${t.javaClass.simpleName}: ${t.message?.take(200)} ($ms ms)$bodyDesc",
                 rateKey = "$tag $method $seg err",
             )
             throw t

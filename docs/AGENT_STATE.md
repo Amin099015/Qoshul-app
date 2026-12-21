@@ -19,7 +19,7 @@ together, how to rebuild the environment, every open defect, and what happens ne
 Updated after every audit area, every fix and every decision. All timestamps are UTC.
 
 - Last updated: 2026-12-08
-- Repository: https://github.com/Abdullayews/Qoshul.az (branch `main`)
+- Repository: https://github.com/Amin099015/Qoshul-app (branch `main`)
 - Baseline commit before this work: `3481dce` (2026-12-06)
 
 ## 1. Verified stack facts
@@ -185,7 +185,7 @@ the "typing" indicator.
 ```bash
 # Prerequisites: JDK 21, Android SDK (platform 37, build-tools 36.0.0), Rust stable,
 # Android NDK (for the Rust library), Python 3.
-git clone https://github.com/Abdullayews/Qoshul.az.git
+git clone https://github.com/Amin099015/Qoshul-app.git
 cd Qoshul.az
 git config user.name  "<your name>"
 git config user.email "<your e-mail>"

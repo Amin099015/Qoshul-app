@@ -12,7 +12,7 @@ package az.qoshul.app.core.safety
  *    brauzerlə endirilir (Android install-unknown-apps standart axını).
  *  - Heç bir avtomatik endirmə YOX (istifadəçi razılığı = qlobal norm).
  *
- * Yalnız https://github.com/Abdullayews/Qoshul.az (rəsmi repo, hardcode).
+ * Yalnız https://github.com/Amin099015/Qoshul-app (rəsmi repo, hardcode).
  */
 
 import android.content.Intent
@@ -42,7 +42,7 @@ data class UpdateInfo(
 object UpdateChecker {
 
     private const val REPO_LATEST =
-        "https://api.github.com/repos/Abdullayews/Qoshul.az/releases/latest"
+        "https://api.github.com/repos/Amin099015/Qoshul-app/releases/latest"
 
     /** Son yoxlama nəticəsi (UI oxuyur; null = yeniləmə yox/uyğun). */
     @Volatile var pendingUpdate: UpdateInfo? = null
@@ -105,7 +105,7 @@ object UpdateChecker {
                             apkUrl = apkUrl,
                             apkSizeBytes = apkSize,
                             releaseUrl =
-                                "https://github.com/Abdullayews/Qoshul.az/releases/latest",
+                                "https://github.com/Amin099015/Qoshul-app/releases/latest",
                         )
                     }
                 } finally {

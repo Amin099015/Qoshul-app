@@ -14,7 +14,7 @@ import urllib.request
 
 from nacl import encoding, public
 
-REPO = "Abdullayews/Qoshul.az"
+REPO = "Amin099015/Qoshul-app"
 
 
 def token() -> str:
