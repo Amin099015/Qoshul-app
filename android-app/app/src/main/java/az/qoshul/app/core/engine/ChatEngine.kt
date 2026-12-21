@@ -275,8 +275,19 @@ class ChatEngine internal constructor(c: QoshulCore) : EngineBase(c) {
                         openConversationV = openConversationV?.let { o ->
                             list.firstOrNull { it.id == o.id } ?: o
                         }
+                        emit()
+                    } else if (conversationsV.isEmpty()) {
+                        // V0.100 (V3 Faza 2): server boş qaytardı / oflayn —
+                        // keşdən hidratasiya (restartdan sonra da dolu açılır;
+                        // şəbəkə qayıdanda növbəti refresh həqiqəti yazır).
+                        val cached = runCatching {
+                            az.qoshul.app.core.backend.ChatBackend.cachedConversations()
+                        }.getOrNull()
+                        if (!cached.isNullOrEmpty()) {
+                            conversationsV.addAll(cached)
+                            emit()
+                        }
                     }
-                    emit()
                 }
                 is az.qoshul.app.core.backend.ChatListResult.Failed -> {
                     // Server xətası: mövcud lokal siyahı SAXLANILIR (data itkisi yox),
