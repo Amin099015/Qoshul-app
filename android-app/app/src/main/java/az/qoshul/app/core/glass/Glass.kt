@@ -66,14 +66,29 @@ fun GlassSurface(
     // yox — tünd, bozumtul“): BOZUMTUL tünd ton (#1E2422) — xəritənin yeni
     // bozumtul-tünd stili ilə eyni ailə; açıq modda təmiz ağ (dəyişməz).
     val base = if (dark) Color(0xFF1E2422) else Color.White
-    val rim = if (dark) {
-        // zərif işıq kənarı (spekulyar) — tünd səthdə yumşaq yaşım
-        Color(0xFF8FA596).copy(alpha = 0.30f)
+    // D-237 (Loop 68 — „daha canlı, glassmorphism ön planda“): şüşə səthi
+    // brend işıq qatı alır — yaşıl→kəhrəba diaqonal tint (çox aşağı alfa,
+    // mətn oxunaqlılığına toxunmur) + iki tonlu spekulyar kənar.
+    val tintHead = Q.primary.copy(alpha = if (dark) 0.18f else 0.10f)
+    val tintTail = Q.accent.copy(alpha = if (dark) 0.12f else 0.07f)
+    val rimHead = if (dark) {
+        Color(0xFFB9CFC0).copy(alpha = 0.42f)
     } else {
-        Color.White.copy(alpha = 0.55f)
+        Color.White.copy(alpha = 0.85f)
+    }
+    val rimTail = if (dark) {
+        Color(0xFF8FA596).copy(alpha = 0.14f)
+    } else {
+        Color.White.copy(alpha = 0.26f)
     }
     Box(
         modifier = modifier
+            .shadow(
+                elevation = 12.dp,
+                shape = shape,
+                ambientColor = Color.Black.copy(alpha = 0.08f),
+                spotColor = Color.Black.copy(alpha = 0.12f),
+            )
             .background(
                 Brush.linearGradient(
                     start = Offset.Zero,
@@ -82,7 +97,23 @@ fun GlassSurface(
                 ),
                 shape,
             )
-            .border(1.dp, rim, shape)
+            .background(
+                Brush.linearGradient(
+                    start = Offset.Zero,
+                    end = Offset.Infinite,
+                    colors = listOf(tintHead, Color.Transparent, tintTail),
+                ),
+                shape,
+            )
+            .border(
+                1.dp,
+                Brush.linearGradient(
+                    start = Offset.Zero,
+                    end = Offset.Infinite,
+                    colors = listOf(rimHead, rimTail),
+                ),
+                shape,
+            )
     ) { content() }
 }
 
